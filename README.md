@@ -42,9 +42,9 @@ ClusterExternalSecret forces a sync.
 
 ## Requirements
 
-- Freelens 2.0.0 or a later 2.x (extension API v2). Freelens 1.x needs a 1.x
-  version of the extension, `freelens-eso-extension` 1.0.5, which is no longer
-  maintained.
+- Freelens 2.1.0 or a later 2.x (extension API v2). Freelens 2.0 needs version
+  2.3.2 of the extension, and Freelens 1.x a 1.x version,
+  `freelens-eso-extension` 1.0.5, which is no longer maintained.
 - The External Secrets Operator, serving `external-secrets.io/v1`, as ESO does
   from 0.16 on, or `external-secrets.io/v1beta1` of an older release. The
   extension follows ESO 2.14.
