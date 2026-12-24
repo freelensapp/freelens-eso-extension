@@ -10,11 +10,6 @@ import { ExternalSecret } from "./api/externalsecret/externalsecret-v1";
 import { PushSecret } from "./api/pushsecret/pushsecret-v1alpha1";
 import { SecretStore } from "./api/secretstore/secretstore-v1";
 import { createAvailableVersionPage } from "./components/available-version";
-import {
-  withDetailsErrorBoundary,
-  withMenuItemErrorBoundary,
-  withPageErrorBoundary,
-} from "./components/error-boundary";
 import { ClusterExternalSecretDetails } from "./details/cluster-external-secret-details";
 import { ExternalSecretDetails } from "./details/external-secret-details";
 import { PushSecretDetails } from "./details/push-secret-details";
@@ -52,12 +47,8 @@ const ClusterSecretStoresPageAvailable = createAvailableVersionPage("Cluster Sec
   { kubeObjectClass: ClusterSecretStore, PageComponent: ClusterSecretStoresPage },
 ]);
 
-// Every page, details panel and menu item renders inside an error boundary, so that an error it throws stays in its
-// place: the host has none around the details drawer or a menu item, and its boundary around the cluster frame would
-// replace the whole cluster view. Each registration field is mapped through its wrapper, so an entry added to it is
-// wrapped too.
 export default class EsoRenderer extends Renderer.LensExtension {
-  clusterPages: Renderer.LensExtension["clusterPages"] = [
+  clusterPages = [
     {
       id: "external-secrets",
       components: {
@@ -88,9 +79,9 @@ export default class EsoRenderer extends Renderer.LensExtension {
         Page: () => <ClusterSecretStoresPageAvailable extension={this} />,
       },
     },
-  ].map((registration) => withPageErrorBoundary(this, registration));
+  ];
 
-  clusterPageMenus: Renderer.LensExtension["clusterPageMenus"] = [
+  clusterPageMenus = [
     {
       id: "eso",
       title: "External Secrets",
@@ -144,17 +135,17 @@ export default class EsoRenderer extends Renderer.LensExtension {
   // it, so a panel or an item written for another kind fails the type check. StoreDetails takes the union of the two
   // store models and serves both registrations, as ForceSyncMenuItem does for the two kinds that take the annotation.
   // The panel on the host's Secret is the way back from a managed Secret to its ExternalSecret.
-  kubeObjectDetailItems: Renderer.LensExtension["kubeObjectDetailItems"] = [
+  kubeObjectDetailItems = [
     Renderer.K8sApi.detailsFor(ExternalSecret, { priority: 10, Details: ExternalSecretDetails }),
     Renderer.K8sApi.detailsFor(ClusterExternalSecret, { priority: 10, Details: ClusterExternalSecretDetails }),
     Renderer.K8sApi.detailsFor(PushSecret, { priority: 10, Details: PushSecretDetails }),
     Renderer.K8sApi.detailsFor(SecretStore, { priority: 10, Details: StoreDetails }),
     Renderer.K8sApi.detailsFor(ClusterSecretStore, { priority: 10, Details: StoreDetails }),
     Renderer.K8sApi.detailsFor(Renderer.K8sApi.Secret, { priority: 10, Details: SecretEsoDetails }),
-  ].map((registration) => withDetailsErrorBoundary(this, registration));
+  ];
 
-  kubeObjectMenuItems: Renderer.LensExtension["kubeObjectMenuItems"] = [
+  kubeObjectMenuItems = [
     Renderer.K8sApi.menuItemFor(ExternalSecret, { MenuItem: ForceSyncMenuItem }),
     Renderer.K8sApi.menuItemFor(ClusterExternalSecret, { MenuItem: ForceSyncMenuItem }),
-  ].map((registration) => withMenuItemErrorBoundary(this, registration));
+  ];
 }
