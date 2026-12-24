@@ -28,6 +28,7 @@ import {
   openKindCluster,
   openListPage,
   openRowMenu,
+  printerColumns,
   setUpCluster,
   tearDownCluster,
   testNamespace,
@@ -49,6 +50,12 @@ interface KindView {
   apiVersion: string;
   /** An item that the extension's details panel shows for the test object. */
   detailsItem: string;
+  /**
+   * The printer columns the host shows for the test object: those the extension does not hide. No controller runs, so
+   * the object has no status: the badges and the time that the extension renders say so, and the host's own text is
+   * empty.
+   */
+  columns: Record<string, string>;
   /** The extension's items in the row menu; none for a kind whose controller reads no force-sync annotation. */
   menuItems: string[];
   /** The kubectl resource of the kind, to read the test object back. */
@@ -56,12 +63,22 @@ interface KindView {
   namespaced: boolean;
 }
 
+// The columns of both store kinds.
+const storeColumns = { Status: "Unknown", Capabilities: "", Ready: "-" };
+
 const kindViewsFor = (apiVersion: string): KindView[] => [
   {
     kind: "ExternalSecret",
     pageId: "external-secrets",
     apiVersion,
     detailsItem: "Target Secret",
+    columns: {
+      "Refresh Interval": "30s",
+      Status: "Unknown",
+      Ready: "-",
+      // The CRD of external-secrets.io/v1beta1 does not have the column yet.
+      ...(apiVersion === "external-secrets.io/v1" ? { "Last Sync": "-" } : {}),
+    },
     menuItems: ["Force Sync"],
     resource: "externalsecret",
     namespaced: true,
@@ -71,6 +88,7 @@ const kindViewsFor = (apiVersion: string): KindView[] => [
     pageId: "cluster-external-secrets",
     apiVersion,
     detailsItem: "External Secret Name",
+    columns: { "Refresh Interval": "1m", Ready: "-" },
     menuItems: ["Force Sync"],
     resource: "clusterexternalsecret",
     namespaced: false,
@@ -80,6 +98,8 @@ const kindViewsFor = (apiVersion: string): KindView[] => [
     pageId: "push-secrets",
     apiVersion: "external-secrets.io/v1alpha1",
     detailsItem: "Source Secret",
+    // The CRD of a release that serves external-secrets.io/v1beta1 does not have Last Sync yet.
+    columns: { Status: "Unknown", ...(apiVersion === "external-secrets.io/v1" ? { "Last Sync": "-" } : {}) },
     menuItems: [],
     resource: "pushsecret",
     namespaced: true,
@@ -89,6 +109,7 @@ const kindViewsFor = (apiVersion: string): KindView[] => [
     pageId: "secret-stores",
     apiVersion,
     detailsItem: "Provider",
+    columns: storeColumns,
     menuItems: [],
     resource: "secretstore",
     namespaced: true,
@@ -98,6 +119,7 @@ const kindViewsFor = (apiVersion: string): KindView[] => [
     pageId: "cluster-secret-stores",
     apiVersion,
     detailsItem: "Provider",
+    columns: storeColumns,
     menuItems: [],
     resource: "clustersecretstore",
     namespaced: false,
@@ -160,11 +182,13 @@ export async function describeEsoViews(release: string) {
 
     it.each(kindViews)(
       "shows the details of the $kind test object, in $apiVersion",
-      async ({ pageId, apiVersion, detailsItem }) => {
+      async ({ pageId, apiVersion, detailsItem, columns }) => {
         const row = await openListPage(frame, pageId);
 
         await openDetails(frame, row, detailsItem);
         await expectDetailsApiVersion(frame, apiVersion);
+        // A name that the CRD does not have hides nothing, and the host does not say so.
+        expect(await printerColumns(frame)).toEqual(columns);
       },
     );
 
@@ -199,8 +223,8 @@ export async function describeEsoViews(release: string) {
     it("links the ExternalSecret to its store", async () => {
       const row = await openListPage(frame, "external-secrets");
 
-      await openDetails(frame, row, "Secret Store Ref");
-      await detailsItemValue(frame, "Secret Store Ref").locator("a").click();
+      await openDetails(frame, row, "Store");
+      await detailsItemValue(frame, "Store").locator("a").click();
       await waitForDetailsItem(frame, "Provider");
 
       expect(await detailsObjectLink(frame)).toBe(

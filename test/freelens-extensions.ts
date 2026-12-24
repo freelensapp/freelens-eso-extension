@@ -172,6 +172,11 @@ export const Renderer = {
     WithTooltip,
   },
   K8sApi: {
+    // As the host's, for a model class: the kind and the versions come from it.
+    columnsFor: (
+      { kind, crd }: { kind: string; crd: { apiVersions: string[] } },
+      { columns }: { columns: Record<string, unknown> },
+    ) => ({ kind, apiVersions: crd.apiVersions, columns }),
     LensExtensionKubeObject,
     KubeApi: class KubeApi {},
     KubeObjectStore: class KubeObjectStore {},

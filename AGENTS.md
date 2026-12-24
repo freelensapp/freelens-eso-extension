@@ -115,6 +115,7 @@ src/
   renderer/pages/                    # One list page per kind, and their CSS module
   renderer/details/                  # One panel per kind, StoreDetails for both store kinds, SecretEsoDetails on the host's Secret
   renderer/menus/                    # ForceSyncMenuItem, for ExternalSecret and ClusterExternalSecret
+  renderer/custom-resource-columns.tsx # The printer columns the host hides, or shows as on the list pages, for each kind
   renderer/components/               # createAvailableVersionPage
   renderer/icons/                    # The SVG icon, imported with ?raw, and its component
   renderer/vars.scss                 # SCSS variables
@@ -272,12 +273,15 @@ has the mapping and the sources), not from memory:
    annotation, which the ESO controller reconciles on for ExternalSecret and
    ClusterExternalSecret, and not for the stores or PushSecret
    (`docs/eso-api.md`, section 4.2).
-6. **`customResources`**: the model class of every version that has a page.
+6. **`customResources`**: the model class of every version that has a page, and
+   an entry of `customResourceColumns` with the printer columns that the panel
+   repeats and the ones the list page shows as a badge or a time, together with
+   the columns of the CRD in its test.
 7. **Tests** for the static helpers, next to the model, and the kind's cases in
    `src/renderer/pages/pages.test.tsx` and
    `src/renderer/details/details.test.tsx`, with the printer columns of its CRD
-   in `hostItems`; a member of the host that a test reaches goes into the stub,
-   as small as the test needs.
+   that are not hidden in `hostItems`; a member of the host that a test reaches
+   goes into the stub, as small as the test needs.
 8. **A test object** in `examples/eso/`, and its row in `README.md`.
 9. **The integration tests**: the plural of the kind in `crdPlurals` of
    `integration/__tests__/extension-helpers.ts`, a test object named `test` in
@@ -348,11 +352,25 @@ release changes the CRDs.
   `startCase` gives them, and the conditions, whose reason and message are only
   in a tooltip. So a panel shows no printer column and no conditions again;
   it shows the fields the columns leave out, the references as links, and the
-  message of the Ready condition. A link to an object whose name is a printer
-  column is named after the spec field, such as Secret Store Ref, so that it
-  is not read as the column a second time. `hostItems` in
-  `src/renderer/details/details.test.tsx` has the printer columns of every kind,
-  and the test fails on a panel item among them.
+  message of the Ready condition. Where the panel shows more than the value of a
+  column, as the Store item, a link with the kind and the name, the column is
+  hidden. `hostItems` in `src/renderer/details/details.test.tsx` has the
+  printer columns of every kind that are not hidden, and the test fails on a
+  panel item among them.
+- `customResourceColumns` (`src/renderer/custom-resource-columns.tsx`) says,
+  with `Renderer.K8sApi.columnsFor` and the model class, how the host shows the
+  printer columns of each kind, in `v1` and `v1beta1` alike:
+  - The store is `hidden`, as StoreType and Store of an ExternalSecret and
+    Store of a ClusterExternalSecret, because the panel shows it as one item.
+    It is not a link rendered in the column, because the host shows no printer
+    columns to a user who may not read the CRD, and the store would be lost.
+  - Status, Ready and Last Sync look as on the list pages: a badge in the color
+    of the condition, `BadgeBoolean`, and `LastSync`, the time since the sync.
+    The host's own text is the plain value, for Last Sync the ISO date.
+  - A column that is not named shows as the host shows it: Refresh Interval and
+    Capabilities.
+  - It applies to the host's own list of the kind too, which
+    `customResources` keeps out of the sidebar.
 - A list page is a configurable list (`isConfigurable`) whose every column has
   an `id`, the key of its sorting callback, as the host's own lists, such as
   Jobs, have it: the host makes a column with an id resizable, keeps its width
@@ -472,6 +490,11 @@ mechanism; this is the list to check a change against.
 - **A menu item catches what it patches.** An error of `onClick` reaches no
   error boundary: an uncaught failed patch is an unhandled rejection, and the
   user sees nothing ("Renderer Components").
+- **The names of `customResourceColumns` are those of the CRD.** The host
+  ignores a name the CRD does not have, without a log, and shows the column as
+  before; and a hidden column whose value the panel lacks is lost to the user.
+  `custom-resource-columns.test.tsx` compares the names with a list of the
+  columns, and the integration tests with the CRDs they apply.
 - **A cluster page gets the extension from its registration.** The host passes
   `params` only. The type check rejects a page that requires another prop, but
   not one that declares it optional ("Renderer Components").
@@ -917,12 +940,14 @@ fails on any error logged by either process:
   `eso-views.ts`, each with the CRDs of one ESO release and a test object of
   each of the five kinds. The session opens every page of the extension, and
   checks for each kind that the list shows the test object, that the details
-  show the extension's panel with the object in its API version and no error
-  view of the host's error boundary, and the extension's menu items. It clicks Force
-  Sync on the ExternalSecret and the ClusterExternalSecret and reads the
-  annotation back with kubectl, and follows the links from the ExternalSecret
-  to its store and to its Secret, and back. It does not check the columns,
-  every field or the Custom Resources tree.
+  show the extension's panel with the object in its API version, no error
+  view of the host's error boundary and only the printer columns that the
+  extension does not hide, rendered as it renders them, and that the row menu
+  has the extension's menu items. It clicks Force Sync on the ExternalSecret and
+  the ClusterExternalSecret and reads the annotation back with kubectl, and
+  follows the links from the ExternalSecret to its store and to its Secret, and
+  back. It does not check the columns of the lists, every field or the Custom
+  Resources tree.
 
 The tests are deterministic, so nothing retries them: the config sets no
 `retry`, and the workflow runs the step once, under `timeout 600`. A retry

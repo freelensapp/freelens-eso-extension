@@ -20,10 +20,11 @@ afterEach(() => {
 });
 
 // What the host's own details of a custom resource show next to a panel: the printer columns of the kind's CRD,
-// without Age, under the names that `startCase` gives them, and the conditions. A panel shows none of them again.
+// without Age and without the ones that `customResourceColumns` hides, under the names that `startCase` gives them, and
+// the conditions. A panel shows none of them again.
 const hostItems = {
-  ExternalSecret: ["Store Type", "Store", "Refresh Interval", "Status", "Ready", "Last Sync", "Conditions"],
-  ClusterExternalSecret: ["Store", "Refresh Interval", "Ready", "Conditions"],
+  ExternalSecret: ["Refresh Interval", "Status", "Ready", "Last Sync", "Conditions"],
+  ClusterExternalSecret: ["Refresh Interval", "Ready", "Conditions"],
   PushSecret: ["Status", "Last Sync", "Conditions"],
   SecretStore: ["Status", "Capabilities", "Ready", "Conditions"],
 };
@@ -156,7 +157,7 @@ describe("ExternalSecretDetails", () => {
 
     expect(itemNames(container)).toEqual([
       "Target Secret",
-      "Secret Store Ref",
+      "Store",
       "Creation Policy",
       "Deletion Policy",
       "Immutable",
@@ -167,10 +168,8 @@ describe("ExternalSecretDetails", () => {
       "Data From",
     ]);
     expect(itemLinks(container, "Target Secret")).toEqual(["/api/v1/namespaces/default/secrets/application-config"]);
-    expect(itemLinks(container, "Secret Store Ref")).toEqual([
-      "/apis/external-secrets.io/v1/clustersecretstores/vault",
-    ]);
-    expect(itemText(container, "Secret Store Ref")).toBe("ClusterSecretStore/vault");
+    expect(itemLinks(container, "Store")).toEqual(["/apis/external-secrets.io/v1/clustersecretstores/vault"]);
+    expect(itemText(container, "Store")).toBe("ClusterSecretStore/vault");
     expect(itemText(container, "Creation Policy")).toBe("Merge");
     expect(itemText(container, "Deletion Policy")).toBe("Delete");
     expect(itemText(container, "Message")).toBe("could not get secret data from provider");
@@ -195,14 +194,14 @@ describe("ExternalSecretDetails", () => {
 
     expect(itemNames(container)).toEqual([
       "Target Secret",
-      "Secret Store Ref",
+      "Store",
       "Creation Policy",
       "Deletion Policy",
       "Refresh Policy",
     ]);
     expect(itemLinks(container, "Target Secret")).toEqual(["/api/v1/namespaces/default/secrets/hello-world"]);
-    expect(itemLinks(container, "Secret Store Ref")).toEqual([]);
-    expect(itemText(container, "Secret Store Ref")).toBe("-");
+    expect(itemLinks(container, "Store")).toEqual([]);
+    expect(itemText(container, "Store")).toBe("-");
     expect(itemText(container, "Creation Policy")).toBe("Owner");
     expect(itemText(container, "Deletion Policy")).toBe("Retain");
     expect(itemText(container, "Refresh Policy")).toBe("Periodic");
@@ -218,10 +217,10 @@ describe("ExternalSecretDetails", () => {
 
     const { container } = render(<ExternalSecretDetails object={object} />);
 
-    expect(itemLinks(container, "Secret Store Ref")).toEqual([
+    expect(itemLinks(container, "Store")).toEqual([
       "/apis/external-secrets.io/v1/namespaces/apps/secretstores/fake-store",
     ]);
-    expect(itemText(container, "Secret Store Ref")).toBe("SecretStore/fake-store");
+    expect(itemText(container, "Store")).toBe("SecretStore/fake-store");
   });
 });
 
@@ -259,7 +258,7 @@ describe("ClusterExternalSecretDetails", () => {
     expect(itemNames(container)).toEqual([
       "External Secret Name",
       "Target Secret",
-      "Secret Store Ref",
+      "Store",
       "External Secret Refresh Interval",
       "Namespace Selectors",
       "Namespaces",
@@ -270,9 +269,7 @@ describe("ClusterExternalSecretDetails", () => {
     ]);
     expect(itemText(container, "External Secret Name")).toBe("hello");
     expect(itemText(container, "Target Secret")).toBe("app");
-    expect(itemLinks(container, "Secret Store Ref")).toEqual([
-      "/apis/external-secrets.io/v1/clustersecretstores/vault",
-    ]);
+    expect(itemLinks(container, "Store")).toEqual(["/apis/external-secrets.io/v1/clustersecretstores/vault"]);
     expect(itemText(container, "External Secret Refresh Interval")).toBe("30s");
     expect(itemText(container, "Namespace Selectors")).toBe("team=payments");
     expect(itemText(container, "Namespaces")).toBe("legacy");
@@ -292,8 +289,8 @@ describe("ClusterExternalSecretDetails", () => {
 
     const { container } = render(<ClusterExternalSecretDetails object={object} />);
 
-    expect(itemLinks(container, "Secret Store Ref")).toEqual([]);
-    expect(itemText(container, "Secret Store Ref")).toBe("SecretStore/fake-store");
+    expect(itemLinks(container, "Store")).toEqual([]);
+    expect(itemText(container, "Store")).toBe("SecretStore/fake-store");
   });
 });
 

@@ -17,9 +17,10 @@ export type ExternalSecretDetailsProps = Renderer.Component.KubeObjectDetailsPro
 
 /**
  * The details of an ExternalSecret. The host's own details of a custom resource, next to the panel, show the printer
- * columns of the CRD (Store Type, Store, Refresh Interval, Status, Ready, Last Sync) and the conditions, so the panel
- * shows only what they leave out: the target Secret and the store as links, the policies, the message of the Ready
- * condition, which the host shows only in a tooltip, and the data mappings.
+ * columns of the CRD (Refresh Interval, Status, Ready, Last Sync) and the conditions, so the panel shows only what they
+ * leave out: the target Secret as a link, the store as a link in place of its two columns, which
+ * `customResourceColumns` hides, the policies, the message of the Ready condition, which the host shows only in a
+ * tooltip, and the data mappings.
  */
 export const ExternalSecretDetails = observer(({ object }: ExternalSecretDetailsProps) => {
   const message = getReadyMessage(object.status?.conditions);
@@ -34,7 +35,7 @@ export const ExternalSecretDetails = observer(({ object }: ExternalSecretDetails
       <DrawerItem name="Target Secret">
         <MaybeLink to={getMaybeDetailsUrl(selfLinkOf(Secret, targetName, object.getNs()))}>{targetName}</MaybeLink>
       </DrawerItem>
-      <DrawerItem name="Secret Store Ref">
+      <DrawerItem name="Store">
         <MaybeLink to={getMaybeDetailsUrl(storeSelfLink(storeType, storeName, object.getNs()))}>
           {storeName ? `${storeType}/${storeName}` : "-"}
         </MaybeLink>

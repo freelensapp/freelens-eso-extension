@@ -920,6 +920,19 @@ export function detailsItemValue(frame: Frame, itemName: string): Locator {
 }
 
 /**
+ * The printer columns the host shows in the open details drawer, above the
+ * extension's panel, by the title the host gives them (`StoreType` is
+ * "Store Type"), with their text.
+ */
+export async function printerColumns(frame: Frame): Promise<Record<string, string>> {
+  const items = detailsDrawer(frame).locator(".CustomResourceDetails > .DrawerItem:not(.conditions)");
+  const names = await items.locator("> .name").allTextContents();
+  const values = await items.locator("> .value").allTextContents();
+
+  return Object.fromEntries(names.map((name, index) => [name, values[index]]));
+}
+
+/**
  * Opens the details of the row's object and waits for an item of the
  * extension's details panel.
  */
