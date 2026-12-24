@@ -23,6 +23,8 @@ ClusterExternalSecret forces a sync.
 
 [Video Demo](https://github.com/user-attachments/assets/5e46338e-94e6-4aeb-93d0-cb4f30148066)
 
+## Example screens
+
 <!-- biome-ignore format: GitHub drops a srcset that is broken over lines -->
 <picture>
   <source
@@ -38,6 +40,10 @@ ClusterExternalSecret forces a sync.
     src="assets/screenshots/external-secrets.png"
   >
 </picture>
+
+The External Secrets page: which store each one reads, how often, and when it
+last synced. Status and Ready have the color of the condition, so a failing
+object stands out.
 
 <!-- biome-ignore format: GitHub drops a srcset that is broken over lines -->
 <picture>
@@ -55,6 +61,9 @@ ClusterExternalSecret forces a sync.
   >
 </picture>
 
+The menu of an ExternalSecret: **Force Sync** asks the operator to read the
+store again at once, without waiting for the refresh interval.
+
 <!-- biome-ignore format: GitHub drops a srcset that is broken over lines -->
 <picture>
   <source
@@ -70,6 +79,10 @@ ClusterExternalSecret forces a sync.
     src="assets/screenshots/external-secret-details.png"
   >
 </picture>
+
+The details of an ExternalSecret: the state of its last sync, the Secret it
+writes and the store it reads, each with a link, its policies, and which remote
+keys the data comes from. No value of a secret is shown.
 
 ## Authors
 
