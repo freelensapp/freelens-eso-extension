@@ -1,14 +1,10 @@
 # @freelensapp/eso-extension
 
-<!-- markdownlint-disable MD013 -->
-
 [![Home](https://img.shields.io/badge/%F0%9F%8F%A0-freelens.app-02a7a0)](https://freelens.app)
 [![GitHub](https://img.shields.io/github/stars/freelensapp/freelens-eso-extension?style=flat&label=GitHub%20%E2%AD%90)](https://github.com/freelensapp/freelens-eso-extension)
 [![Release](https://img.shields.io/github/v/release/freelensapp/freelens-eso-extension?display_name=tag&sort=semver)](https://github.com/freelensapp/freelens-eso-extension/releases)
 [![Integration tests](https://github.com/freelensapp/freelens-eso-extension/actions/workflows/integration-tests.yaml/badge.svg?branch=main)](https://github.com/freelensapp/freelens-eso-extension/actions/workflows/integration-tests.yaml)
 [![npm](https://img.shields.io/npm/v/@freelensapp/eso-extension.svg)](https://www.npmjs.com/package/@freelensapp/eso-extension)
-
-<!-- markdownlint-enable MD013 -->
 
 ## Overview
 
@@ -27,11 +23,53 @@ ClusterExternalSecret forces a sync.
 
 [Video Demo](https://github.com/user-attachments/assets/5e46338e-94e6-4aeb-93d0-cb4f30148066)
 
-![The External Secrets of a cluster, with their store, refresh interval, sync status and last sync, one of them failing, dark theme](assets/screenshots/external-secrets.png)
+<!-- biome-ignore format: GitHub drops a srcset that is broken over lines -->
+<picture>
+  <source
+    media="(prefers-color-scheme: dark)"
+    srcset="https://raw.githubusercontent.com/freelensapp/freelens-eso-extension/main/assets/screenshots/external-secrets-dark.png"
+  >
+  <source
+    media="(prefers-color-scheme: light)"
+    srcset="https://raw.githubusercontent.com/freelensapp/freelens-eso-extension/main/assets/screenshots/external-secrets.png"
+  >
+  <img
+    alt="The External Secrets of a cluster, with their store, refresh interval, sync status and last sync, one of them failing"
+    src="assets/screenshots/external-secrets.png"
+  >
+</picture>
 
-![The menu of an ExternalSecret, with Force Sync next to the items of Freelens, dark theme](assets/screenshots/external-secret-menu.png)
+<!-- biome-ignore format: GitHub drops a srcset that is broken over lines -->
+<picture>
+  <source
+    media="(prefers-color-scheme: dark)"
+    srcset="https://raw.githubusercontent.com/freelensapp/freelens-eso-extension/main/assets/screenshots/external-secret-menu-dark.png"
+  >
+  <source
+    media="(prefers-color-scheme: light)"
+    srcset="https://raw.githubusercontent.com/freelensapp/freelens-eso-extension/main/assets/screenshots/external-secret-menu.png"
+  >
+  <img
+    alt="The menu of an ExternalSecret, with Force Sync next to the items of Freelens"
+    src="assets/screenshots/external-secret-menu.png"
+  >
+</picture>
 
-![The details of an ExternalSecret: its target Secret and its store as links, its policies and its data, dark theme](assets/screenshots/external-secret-details.png)
+<!-- biome-ignore format: GitHub drops a srcset that is broken over lines -->
+<picture>
+  <source
+    media="(prefers-color-scheme: dark)"
+    srcset="https://raw.githubusercontent.com/freelensapp/freelens-eso-extension/main/assets/screenshots/external-secret-details-dark.png"
+  >
+  <source
+    media="(prefers-color-scheme: light)"
+    srcset="https://raw.githubusercontent.com/freelensapp/freelens-eso-extension/main/assets/screenshots/external-secret-details.png"
+  >
+  <img
+    alt="The details of an ExternalSecret: its target Secret and its store as links, its policies and its data"
+    src="assets/screenshots/external-secret-details.png"
+  >
+</picture>
 
 ## Authors
 
@@ -46,8 +84,8 @@ ClusterExternalSecret forces a sync.
   version 2.3.2 of the extension, and Freelens 1.x a 1.x version,
   `freelens-eso-extension` 1.0.5, which is no longer maintained.
 - The External Secrets Operator, serving `external-secrets.io/v1`, as ESO does
-  from 0.16 on, or `external-secrets.io/v1beta1` of an older release. The
-  extension follows ESO 2.14.
+  from 0.16 on, or `external-secrets.io/v1beta1`, as ESO 0.5 to 0.15 does.
+  PushSecret needs ESO 0.7 or later. The extension follows ESO 2.15.
 
 ## Supported APIs
 
@@ -98,8 +136,8 @@ Alternatively, open the following URL in the browser to install directly:
 
 Each [release](https://github.com/freelensapp/freelens-eso-extension/releases)
 has the extension as `freelensapp-eso-extension-<version>.tgz`, with its
-checksum in `freelensapp-eso-extension-<version>.tgz.sha256`. Use a release
-whose major version matches your Freelens version.
+checksum in `freelensapp-eso-extension-<version>.tgz.sha256`. See
+[Requirements](#requirements) for the release that fits your Freelens version.
 
 - Enter the URL of the `.tgz` asset and press Install. Freelens downloads the
   `.tgz.sha256` next to it and checks the tarball against it.
@@ -170,8 +208,8 @@ list readable in a narrow window; a cut value shows whole in its tooltip.
 ### Details
 
 Each panel sits in the drawer next to the details that Freelens shows for a
-custom resource, with the columns of the CRD and the conditions, and shows what
-they leave out:
+custom resource, with the columns of the CRD and the conditions, where Status,
+Ready and Last Sync look as in the lists, and shows what they leave out:
 
 - **ExternalSecret**: its target Secret and its store as links, the creation
   and deletion policies, the refresh policy, the message of a failed sync, the
@@ -194,8 +232,8 @@ as `kubectl annotate es <name> force-sync=$(date +%s) --overwrite` does. The
 controller reconciles whenever the annotation changes, so the Secret is
 refreshed right away, and a ClusterExternalSecret passes the sync on to the
 ExternalSecrets it manages. A notification confirms the request, or says why it
-failed, such as a missing permission to patch the object. The stores and the
-PushSecret take no such action, so they have no menu item.
+failed, such as a missing permission to patch the object. The menus of the
+stores and of a PushSecret have no such item.
 
 ## Limits
 
