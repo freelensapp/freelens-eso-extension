@@ -16,9 +16,10 @@ export type ClusterExternalSecretDetailsProps = Renderer.Component.KubeObjectDet
 
 /**
  * The details of a ClusterExternalSecret. The host's own details of a custom resource, next to the panel, show the
- * printer columns of the CRD (Store, Refresh Interval, Ready) and the conditions, so the panel shows only what they
- * leave out: the ExternalSecrets it creates, the store with its kind, the namespaces it selects, provisioned and
- * failed, the message of the Ready condition, which the host shows only in a tooltip, and the data mappings.
+ * printer columns of the CRD (Refresh Interval, Ready) and the conditions, so the panel shows only what they leave
+ * out: the ExternalSecrets it creates, the store with its kind in place of its column, which `customResourceColumns`
+ * hides, the namespaces it selects, provisioned and failed, the message of the Ready condition, which the host shows
+ * only in a tooltip, and the data mappings.
  */
 export const ClusterExternalSecretDetails = observer(({ object }: ClusterExternalSecretDetailsProps) => {
   const spec = object.spec;
@@ -38,7 +39,7 @@ export const ClusterExternalSecretDetails = observer(({ object }: ClusterExterna
       <DrawerItem name="Target Secret">
         {externalSecretSpec.target?.name ?? ClusterExternalSecret.getExternalSecretName(object)}
       </DrawerItem>
-      <DrawerItem name="Secret Store Ref">
+      <DrawerItem name="Store">
         <MaybeLink to={getMaybeDetailsUrl(storeLink)}>{storeName ? `${storeType}/${storeName}` : "-"}</MaybeLink>
       </DrawerItem>
       <DrawerItem name="External Secret Refresh Interval">{externalSecretSpec.refreshInterval ?? "1h0m0s"}</DrawerItem>

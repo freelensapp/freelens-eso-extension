@@ -10,6 +10,7 @@ import { ExternalSecret } from "./api/externalsecret/externalsecret-v1";
 import { PushSecret } from "./api/pushsecret/pushsecret-v1alpha1";
 import { SecretStore } from "./api/secretstore/secretstore-v1";
 import { createAvailableVersionPage } from "./components/available-version";
+import { customResourceColumns } from "./custom-resource-columns";
 import { ClusterExternalSecretDetails } from "./details/cluster-external-secret-details";
 import { ExternalSecretDetails } from "./details/external-secret-details";
 import { PushSecretDetails } from "./details/push-secret-details";
@@ -130,6 +131,8 @@ export default class EsoRenderer extends Renderer.LensExtension {
   // Every kind has a page of its own, so the host leaves all of them out of the Custom Resources tree of the cluster
   // sidebar, where they would otherwise be listed a second time under external-secrets.io.
   customResources = [ExternalSecret, ClusterExternalSecret, PushSecret, SecretStore, ClusterSecretStore];
+
+  customResourceColumns = customResourceColumns;
 
   // The helpers take `kind` and `apiVersions` from the model class and type the props of the panel and the item from
   // it, so a panel or an item written for another kind fails the type check. StoreDetails takes the union of the two
