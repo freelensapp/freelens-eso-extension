@@ -251,6 +251,43 @@ describe("StoreDetails", () => {
   });
 });
 
+describe("the target of an ExternalSecret with a manifest", () => {
+  const withManifest = (apiVersion: string, kind: string) =>
+    new ExternalSecret({
+      apiVersion: "external-secrets.io/v1",
+      kind: "ExternalSecret",
+      metadata: {
+        name: "generic",
+        namespace: "default",
+        selfLink: "/apis/external-secrets.io/v1/namespaces/default/externalsecrets/generic",
+      },
+      spec: { target: { name: "app", manifest: { apiVersion, kind } } },
+    });
+
+  it("links to a ConfigMap, not to a Secret", () => {
+    const { container } = render(<ExternalSecretDetails object={withManifest("v1", "ConfigMap")} />);
+
+    expect(itemNames(container)).not.toContain("Target Secret");
+    expect(itemText(container, "Target")).toBe("ConfigMap/app");
+    expect(itemLinks(container, "Target")).toEqual(["/api/v1/namespaces/default/configmaps/app"]);
+  });
+
+  it("names another kind without a link", () => {
+    const { container } = render(
+      <ExternalSecretDetails object={withManifest("argoproj.io/v1alpha1", "Application")} />,
+    );
+
+    expect(itemText(container, "Target")).toBe("Application/app");
+    expect(itemLinks(container, "Target")).toEqual([]);
+  });
+
+  it("stays a Target Secret for a manifest of the core Secret", () => {
+    const { container } = render(<ExternalSecretDetails object={withManifest("v1", "Secret")} />);
+
+    expect(itemLinks(container, "Target Secret")).toEqual(["/api/v1/namespaces/default/secrets/app"]);
+  });
+});
+
 describe("ClusterExternalSecretDetails", () => {
   it("shows the ExternalSecrets it creates, the store, the namespaces, the message and the data mappings", () => {
     const { container } = render(<ClusterExternalSecretDetails object={fullClusterExternalSecret} />);

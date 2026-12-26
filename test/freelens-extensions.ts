@@ -55,6 +55,13 @@ class Secret extends LensExtensionKubeObject {
   static readonly apiBase = "/api/v1/secrets";
 }
 
+// The host's core ConfigMap, likewise.
+class ConfigMap extends LensExtensionKubeObject {
+  static readonly kind = "ConfigMap";
+  static readonly namespaced = true;
+  static readonly apiBase = "/api/v1/configmaps";
+}
+
 // Host components, reduced to what the tests render. The pages reach them all
 // when their renderTableContents runs.
 function Badge({
@@ -181,6 +188,7 @@ export const Renderer = {
     KubeApi: class KubeApi {},
     KubeObjectStore: class KubeObjectStore {},
     Secret,
+    ConfigMap,
   },
   Navigation: {
     // The host returns the URL that opens the details of the object; the stub

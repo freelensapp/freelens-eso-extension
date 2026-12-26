@@ -226,7 +226,9 @@ Ready and Last Sync look as in the lists, and shows what they leave out:
 
 - **ExternalSecret**: its target Secret and its store as links, the creation
   and deletion policies, the refresh policy, the message of a failed sync, the
-  synced resource version, and its `data` and `dataFrom` mappings.
+  synced resource version, and its `data` and `dataFrom` mappings. With
+  `spec.target.manifest`, the target is named with its kind instead, and only
+  a ConfigMap is a link.
 - **ClusterExternalSecret**: the ExternalSecrets it creates, its store, the
   namespace selectors, and the provisioned and failed namespaces.
 - **PushSecret**: its source Secret and its stores as links, its update and
