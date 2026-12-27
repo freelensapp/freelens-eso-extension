@@ -135,11 +135,12 @@ export function formatLabelSelector(selector: LabelSelector | undefined): string
  */
 export function formatStoreConditions(conditions: ClusterSecretStoreCondition[] | undefined): string[] | undefined {
   if (!conditions?.length) return undefined;
-  return conditions.flatMap((condition) => [
+  const lines = conditions.flatMap((condition) => [
     ...(condition.namespaceSelector ? [`selector: ${formatLabelSelector(condition.namespaceSelector)}`] : []),
     ...(condition.namespaces?.length ? [`names: ${condition.namespaces.join(", ")}`] : []),
     ...(condition.namespaceRegexes?.length ? [`regexes: ${condition.namespaceRegexes.join(", ")}`] : []),
   ]);
+  return [...new Set(lines)];
 }
 
 /**
