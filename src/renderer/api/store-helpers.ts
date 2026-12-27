@@ -1,4 +1,5 @@
 import type {
+  ClusterSecretStoreCondition,
   EsoCondition,
   ExternalSecretDataFromRemoteRef,
   ExternalSecretDataRemoteRef,
@@ -125,6 +126,20 @@ export function formatLabelSelector(selector: LabelSelector | undefined): string
     parts.push(`${expression.key} ${expression.operator}${values}`);
   }
   return parts.length ? parts.join(", ") : "*";
+}
+
+/**
+ * The criteria of `spec.conditions[]`, one line each. A namespace that matches
+ * any of them may use the store. Undefined without conditions, when every
+ * namespace may; empty when the conditions name no criterion, so none may.
+ */
+export function formatStoreConditions(conditions: ClusterSecretStoreCondition[] | undefined): string[] | undefined {
+  if (!conditions?.length) return undefined;
+  return conditions.flatMap((condition) => [
+    ...(condition.namespaceSelector ? [`selector: ${formatLabelSelector(condition.namespaceSelector)}`] : []),
+    ...(condition.namespaces?.length ? [`names: ${condition.namespaces.join(", ")}`] : []),
+    ...(condition.namespaceRegexes?.length ? [`regexes: ${condition.namespaceRegexes.join(", ")}`] : []),
+  ]);
 }
 
 /**

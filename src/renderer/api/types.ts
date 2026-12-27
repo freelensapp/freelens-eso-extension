@@ -401,6 +401,16 @@ export interface SecretStoreRetrySettings {
  */
 export type SecretStoreProvider = { [name: string]: unknown };
 
+/**
+ * `spec.conditions[]` of a ClusterSecretStore: the namespaces that may use it.
+ * A namespace is allowed when any criterion of any entry matches it.
+ */
+export interface ClusterSecretStoreCondition {
+  namespaceSelector?: LabelSelector;
+  namespaces?: string[];
+  namespaceRegexes?: string[];
+}
+
 export interface SecretStoreSpec {
   controller?: string;
   provider?: SecretStoreProvider;
@@ -409,6 +419,10 @@ export interface SecretStoreSpec {
    * Seconds (legacy integer) or a Go duration string.
    */
   refreshInterval?: number | string;
+  /**
+   * Read by the controller for a ClusterSecretStore only.
+   */
+  conditions?: ClusterSecretStoreCondition[];
 }
 
 export type SecretStoreCapabilities = "ReadOnly" | "WriteOnly" | "ReadWrite";

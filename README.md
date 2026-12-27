@@ -232,7 +232,9 @@ Ready and Last Sync look as in the lists, and shows what they leave out:
 - **PushSecret**: its source Secret and its stores as links, its update and
   deletion policies, and its `data` and `dataTo` mappings.
 - **SecretStore** and **ClusterSecretStore**: the provider, the controller,
-  the retry settings and the message of a failed validation.
+  the retry settings and the message of a failed validation. A
+  ClusterSecretStore with `spec.conditions` also lists the namespaces that may
+  use it.
 - **Secret**: the details of a Secret that ESO manages gain an "External
   Secrets" panel with a link to the ExternalSecret that owns it, from the
   owner reference and the managed label of the Secret.
