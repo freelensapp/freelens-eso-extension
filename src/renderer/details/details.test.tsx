@@ -316,6 +316,23 @@ describe("ClusterExternalSecretDetails", () => {
     expect(itemText(container, "Data")).toBe("token <- /token");
   });
 
+  it("names a target that is not a Secret with its kind", () => {
+    const object = new ClusterExternalSecret({
+      apiVersion: "external-secrets.io/v1",
+      kind: "ClusterExternalSecret",
+      metadata: { name: "generic-everywhere", selfLink: "" },
+      spec: {
+        externalSecretSpec: { target: { name: "app", manifest: { apiVersion: "v1", kind: "ConfigMap" } } },
+      },
+    });
+
+    const { container } = render(<ClusterExternalSecretDetails object={object} />);
+
+    expect(itemNames(container)).not.toContain("Target Secret");
+    expect(itemText(container, "Target")).toBe("ConfigMap/app");
+    expect(itemLinks(container, "Target")).toEqual([]);
+  });
+
   it("does not link a SecretStore, which lives in each target namespace", () => {
     const object = new ClusterExternalSecret({
       apiVersion: "external-secrets.io/v1",
