@@ -2,7 +2,7 @@ import { Renderer } from "@freelensapp/extensions";
 import * as MobxReact from "mobx-react";
 import { ClusterExternalSecret } from "../api/clusterexternalsecret/clusterexternalsecret-v1";
 import { storeSelfLink } from "../api/links";
-import { formatLabelSelector } from "../api/store-helpers";
+import { formatLabelSelector, getGenericTarget } from "../api/store-helpers";
 import { ExternalSecretDataItems } from "./external-secret-data";
 
 const { observer } = MobxReact;
@@ -30,14 +30,16 @@ export const ClusterExternalSecretDetails = observer(({ object }: ClusterExterna
   // A SecretStore lives in each target namespace, so only a ClusterSecretStore can be linked to.
   const storeLink = storeType === "ClusterSecretStore" ? storeSelfLink(storeType, storeName) : "";
   const selectors = [...(spec.namespaceSelectors ?? []), ...(spec.namespaceSelector ? [spec.namespaceSelector] : [])];
+  const genericTarget = getGenericTarget(externalSecretSpec.target);
+  const targetName = externalSecretSpec.target?.name ?? ClusterExternalSecret.getExternalSecretName(object);
   const provisioned = ClusterExternalSecret.getProvisionedNamespaces(object);
   const failed = ClusterExternalSecret.getFailedNamespaces(object);
 
   return (
     <>
       <DrawerItem name="External Secret Name">{ClusterExternalSecret.getExternalSecretName(object)}</DrawerItem>
-      <DrawerItem name="Target Secret">
-        {externalSecretSpec.target?.name ?? ClusterExternalSecret.getExternalSecretName(object)}
+      <DrawerItem name={genericTarget ? "Target" : "Target Secret"}>
+        {genericTarget ? `${genericTarget.kind}/${targetName}` : targetName}
       </DrawerItem>
       <DrawerItem name="Store">
         <MaybeLink to={getMaybeDetailsUrl(storeLink)}>{storeName ? `${storeType}/${storeName}` : "-"}</MaybeLink>
