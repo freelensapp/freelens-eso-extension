@@ -3,6 +3,8 @@ import type {
   EsoCondition,
   ExternalSecretDataFromRemoteRef,
   ExternalSecretDataRemoteRef,
+  ExternalSecretManifestReference,
+  ExternalSecretTarget,
   GeneratorRef,
   LabelSelector,
   PushSecretData,
@@ -87,8 +89,15 @@ export function getConditionClass(status: string | undefined): string {
   }
 }
 
+/**
+ * The Badge class of the Ready condition. A store that the controller could
+ * not validate has `Ready` set to `True` with the reason `ValidationUnknown`,
+ * which is a warning and not a success.
+ */
 export function getStatusClass(conditions: EsoCondition[] | undefined): string {
-  return getConditionClass(getReadyCondition(conditions)?.status);
+  const condition = getReadyCondition(conditions);
+  if (condition?.reason === "ValidationUnknown") return "warning";
+  return getConditionClass(condition?.status);
 }
 
 export function getStoreCapabilities(status: SecretStoreStatus | undefined): SecretStoreCapabilities | undefined {
@@ -126,6 +135,19 @@ export function formatLabelSelector(selector: LabelSelector | undefined): string
     parts.push(`${expression.key} ${expression.operator}${values}`);
   }
   return parts.length ? parts.join(", ") : "*";
+}
+
+/**
+ * The kind of a target that is not a Secret, from `spec.target.manifest`, or
+ * undefined for a Secret: without a manifest, or with one that names the core
+ * `v1` Secret, which ESO older than 3.0.0 accepts.
+ */
+export function getGenericTarget(
+  target: ExternalSecretTarget | undefined,
+): ExternalSecretManifestReference | undefined {
+  const manifest = target?.manifest;
+  if (!manifest || (manifest.apiVersion === "v1" && manifest.kind === "Secret")) return undefined;
+  return manifest;
 }
 
 /**

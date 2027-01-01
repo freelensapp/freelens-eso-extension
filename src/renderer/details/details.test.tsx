@@ -251,6 +251,43 @@ describe("StoreDetails", () => {
   });
 });
 
+describe("the target of an ExternalSecret with a manifest", () => {
+  const withManifest = (apiVersion: string, kind: string) =>
+    new ExternalSecret({
+      apiVersion: "external-secrets.io/v1",
+      kind: "ExternalSecret",
+      metadata: {
+        name: "generic",
+        namespace: "default",
+        selfLink: "/apis/external-secrets.io/v1/namespaces/default/externalsecrets/generic",
+      },
+      spec: { target: { name: "app", manifest: { apiVersion, kind } } },
+    });
+
+  it("links to a ConfigMap, not to a Secret", () => {
+    const { container } = render(<ExternalSecretDetails object={withManifest("v1", "ConfigMap")} />);
+
+    expect(itemNames(container)).not.toContain("Target Secret");
+    expect(itemText(container, "Target")).toBe("ConfigMap/app");
+    expect(itemLinks(container, "Target")).toEqual(["/api/v1/namespaces/default/configmaps/app"]);
+  });
+
+  it("names another kind without a link", () => {
+    const { container } = render(
+      <ExternalSecretDetails object={withManifest("argoproj.io/v1alpha1", "Application")} />,
+    );
+
+    expect(itemText(container, "Target")).toBe("Application/app");
+    expect(itemLinks(container, "Target")).toEqual([]);
+  });
+
+  it("stays a Target Secret for a manifest of the core Secret", () => {
+    const { container } = render(<ExternalSecretDetails object={withManifest("v1", "Secret")} />);
+
+    expect(itemLinks(container, "Target Secret")).toEqual(["/api/v1/namespaces/default/secrets/app"]);
+  });
+});
+
 describe("the allowed namespaces of a store", () => {
   const spec = {
     conditions: [
@@ -321,6 +358,23 @@ describe("ClusterExternalSecretDetails", () => {
     expect(itemText(container, "Failed Namespaces")).toBe("locked");
     expect(itemText(container, "Message")).toBe("one namespace failed");
     expect(itemText(container, "Data")).toBe("token <- /token");
+  });
+
+  it("names a target that is not a Secret with its kind", () => {
+    const object = new ClusterExternalSecret({
+      apiVersion: "external-secrets.io/v1",
+      kind: "ClusterExternalSecret",
+      metadata: { name: "generic-everywhere", selfLink: "" },
+      spec: {
+        externalSecretSpec: { target: { name: "app", manifest: { apiVersion: "v1", kind: "ConfigMap" } } },
+      },
+    });
+
+    const { container } = render(<ClusterExternalSecretDetails object={object} />);
+
+    expect(itemNames(container)).not.toContain("Target Secret");
+    expect(itemText(container, "Target")).toBe("ConfigMap/app");
+    expect(itemLinks(container, "Target")).toEqual([]);
   });
 
   it("does not link a SecretStore, which lives in each target namespace", () => {

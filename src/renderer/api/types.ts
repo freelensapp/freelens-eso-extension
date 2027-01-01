@@ -177,14 +177,24 @@ export interface ExternalSecretDataFromRemoteRef {
 }
 
 /**
+ * `spec.target.manifest`: the kind of the resource the controller writes in
+ * place of a Secret.
+ */
+export interface ExternalSecretManifestReference {
+  apiVersion: string;
+  kind: string;
+}
+
+/**
  * `spec.target`: the Secret (or other manifest) the controller writes. The
- * `template` and `manifest` fields, which the UI does not read, are left out.
+ * `template` field, which the UI does not read, is left out.
  */
 export interface ExternalSecretTarget {
   name?: string;
   creationPolicy?: ExternalSecretCreationPolicy;
   deletionPolicy?: ExternalSecretDeletionPolicy;
   immutable?: boolean;
+  manifest?: ExternalSecretManifestReference;
 }
 
 export type ExternalSecretSyncWindowKind = "allow" | "deny";

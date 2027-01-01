@@ -213,10 +213,12 @@ seconds, as the controller reconciles.
 
 The status comes from the `Ready` condition of each object, as a colored badge
 with the reason of the controller, such as `SecretSynced`, `SecretSyncedError`,
-`Valid` or `ValidationFailed`. Last Sync shows the time since the last sync, as
-`kubectl get` does, with the date in its tooltip. The columns of every list can
-be resized, and hidden from the menu at the right of the header, which keeps a
-list readable in a narrow window; a cut value shows whole in its tooltip.
+`Valid` or `ValidationFailed`. A store that ESO could not validate has Ready
+`True` with the reason `ValidationUnknown`, and its Status badge is a warning.
+Last Sync shows the time since the last sync, as `kubectl get` does, with the
+date in its tooltip. The columns of every list can be resized, and hidden from
+the menu at the right of the header, which keeps a list readable in a narrow
+window; a cut value shows whole in its tooltip.
 
 ### Details
 
@@ -226,7 +228,9 @@ Ready and Last Sync look as in the lists, and shows what they leave out:
 
 - **ExternalSecret**: its target Secret and its store as links, the creation
   and deletion policies, the refresh policy, the message of a failed sync, the
-  synced resource version, and its `data` and `dataFrom` mappings.
+  synced resource version, and its `data` and `dataFrom` mappings. With
+  `spec.target.manifest`, the target is named with its kind instead, and only
+  a ConfigMap is a link.
 - **ClusterExternalSecret**: the ExternalSecrets it creates, its store, the
   namespace selectors, and the provisioned and failed namespaces.
 - **PushSecret**: its source Secret and its stores as links, its update and
