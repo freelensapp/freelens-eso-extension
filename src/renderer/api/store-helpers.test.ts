@@ -9,6 +9,7 @@ import {
   formatStoreRefreshInterval,
   getPushSecretStatusText,
   getReadyMessage,
+  getStatusClass,
 } from "./store-helpers";
 
 describe("formatStoreRefreshInterval", () => {
@@ -112,5 +113,17 @@ describe("the PushSecret formatters", () => {
     expect(getPushSecretStatusText([{ type: "Ready", status: "False" }])).toBe("Errored");
     expect(getReadyMessage([{ type: "Ready", status: "False", message: "store not found" }])).toBe("store not found");
     expect(getReadyMessage([{ type: "Ready", status: "True", message: "" }])).toBeUndefined();
+  });
+});
+
+describe("getStatusClass", () => {
+  it("is a warning for a store that could not be validated, though Ready is True", () => {
+    expect(getStatusClass([{ type: "Ready", status: "True", reason: "ValidationUnknown" }])).toBe("warning");
+  });
+
+  it("follows the status of the Ready condition otherwise", () => {
+    expect(getStatusClass([{ type: "Ready", status: "True", reason: "Valid" }])).toBe("success");
+    expect(getStatusClass([{ type: "Ready", status: "False", reason: "InvalidProviderConfig" }])).toBe("error");
+    expect(getStatusClass(undefined)).toBe("");
   });
 });

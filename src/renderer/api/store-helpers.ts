@@ -86,8 +86,15 @@ export function getConditionClass(status: string | undefined): string {
   }
 }
 
+/**
+ * The Badge class of the Ready condition. A store that the controller could
+ * not validate has `Ready` set to `True` with the reason `ValidationUnknown`,
+ * which is a warning and not a success.
+ */
 export function getStatusClass(conditions: EsoCondition[] | undefined): string {
-  return getConditionClass(getReadyCondition(conditions)?.status);
+  const condition = getReadyCondition(conditions);
+  if (condition?.reason === "ValidationUnknown") return "warning";
+  return getConditionClass(condition?.status);
 }
 
 export function getStoreCapabilities(status: SecretStoreStatus | undefined): SecretStoreCapabilities | undefined {

@@ -213,10 +213,12 @@ seconds, as the controller reconciles.
 
 The status comes from the `Ready` condition of each object, as a colored badge
 with the reason of the controller, such as `SecretSynced`, `SecretSyncedError`,
-`Valid` or `ValidationFailed`. Last Sync shows the time since the last sync, as
-`kubectl get` does, with the date in its tooltip. The columns of every list can
-be resized, and hidden from the menu at the right of the header, which keeps a
-list readable in a narrow window; a cut value shows whole in its tooltip.
+`Valid` or `ValidationFailed`. A store that ESO could not validate has Ready
+`True` with the reason `ValidationUnknown`, and its Status badge is a warning.
+Last Sync shows the time since the last sync, as `kubectl get` does, with the
+date in its tooltip. The columns of every list can be resized, and hidden from
+the menu at the right of the header, which keeps a list readable in a narrow
+window; a cut value shows whole in its tooltip.
 
 ### Details
 
