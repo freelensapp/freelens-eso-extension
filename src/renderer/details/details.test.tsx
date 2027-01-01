@@ -288,6 +288,50 @@ describe("the target of an ExternalSecret with a manifest", () => {
   });
 });
 
+describe("the allowed namespaces of a store", () => {
+  const spec = {
+    conditions: [
+      { namespaceSelector: { matchLabels: { team: "payments" } }, namespaces: ["a", "b"] },
+      { namespaceRegexes: ["^dev-"] },
+    ],
+  };
+  const metadata = { name: "restricted", selfLink: "" };
+  const clusterStore = (conditions: (typeof spec)["conditions"] | object[]) =>
+    new ClusterSecretStore({
+      apiVersion: "external-secrets.io/v1",
+      kind: "ClusterSecretStore",
+      metadata,
+      spec: { conditions },
+    });
+
+  it("lists every criterion of a ClusterSecretStore", () => {
+    const { container } = render(<StoreDetails object={clusterStore(spec.conditions)} />);
+
+    expect(
+      Array.from(container.querySelectorAll('[data-name="Allowed Namespaces"] div'), (line) => line.textContent),
+    ).toEqual(["selector: team=payments", "names: a, b", "regexes: ^dev-"]);
+  });
+
+  it("is None when the conditions name no criterion", () => {
+    const { container } = render(<StoreDetails object={clusterStore([{}])} />);
+
+    expect(itemText(container, "Allowed Namespaces")).toBe("None");
+  });
+
+  it("is not shown for a SecretStore, whose conditions the controller ignores", () => {
+    const object = new SecretStore({
+      apiVersion: "external-secrets.io/v1",
+      kind: "SecretStore",
+      metadata: { ...metadata, namespace: "default" },
+      spec,
+    });
+
+    const { container } = render(<StoreDetails object={object} />);
+
+    expect(itemNames(container)).not.toContain("Allowed Namespaces");
+  });
+});
+
 describe("ClusterExternalSecretDetails", () => {
   it("shows the ExternalSecrets it creates, the store, the namespaces, the message and the data mappings", () => {
     const { container } = render(<ClusterExternalSecretDetails object={fullClusterExternalSecret} />);

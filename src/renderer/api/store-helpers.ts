@@ -1,4 +1,5 @@
 import type {
+  ClusterSecretStoreCondition,
   EsoCondition,
   ExternalSecretDataFromRemoteRef,
   ExternalSecretDataRemoteRef,
@@ -147,6 +148,21 @@ export function getGenericTarget(
   const manifest = target?.manifest;
   if (!manifest || (manifest.apiVersion === "v1" && manifest.kind === "Secret")) return undefined;
   return manifest;
+}
+
+/**
+ * The criteria of `spec.conditions[]`, one line each. A namespace that matches
+ * any of them may use the store. Undefined without conditions, when every
+ * namespace may; empty when the conditions name no criterion, so none may.
+ */
+export function formatStoreConditions(conditions: ClusterSecretStoreCondition[] | undefined): string[] | undefined {
+  if (!conditions?.length) return undefined;
+  const lines = conditions.flatMap((condition) => [
+    ...(condition.namespaceSelector ? [`selector: ${formatLabelSelector(condition.namespaceSelector)}`] : []),
+    ...(condition.namespaces?.length ? [`names: ${condition.namespaces.join(", ")}`] : []),
+    ...(condition.namespaceRegexes?.length ? [`regexes: ${condition.namespaceRegexes.join(", ")}`] : []),
+  ]);
+  return [...new Set(lines)];
 }
 
 /**
